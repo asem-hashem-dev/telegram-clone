@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../store/AppContext';
@@ -72,15 +72,25 @@ export function DateChip({ title }: { title: string }) {
 export function Fab({ icon, onPress, disabled }: { icon: IconName; onPress: () => void; disabled?: boolean }) {
   const { colors } = useApp();
   const insets = useSafeAreaInsets();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  // move the button up above the keyboard while it is open
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (e) => setKeyboardHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  // the color sits on the outer circle; the press effect stays inside it
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={[styles.fab, { backgroundColor: disabled ? colors.mutedBadge : colors.accent, bottom: 20 + insets.bottom }]}
-      android_ripple={{ color: '#ffffff44', borderless: true }}
-    >
-      <Ionicons name={icon} size={26} color="#fff" />
-    </Pressable>
+    <View style={[styles.fab, { backgroundColor: disabled ? colors.mutedBadge : colors.accent, bottom: keyboardHeight ? keyboardHeight + insets.bottom + 16 : 20 + insets.bottom }]}>
+      <Pressable onPress={onPress} disabled={disabled} style={styles.fabInner} android_ripple={{ color: '#ffffff44' }}>
+        <Ionicons name={icon} size={30} color="#fff" />
+      </Pressable>
+    </View>
   );
 }
 
@@ -127,13 +137,13 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: 29,
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
     elevation: 6,
     shadowColor: '#000',
     shadowOpacity: 0.25,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
   },
+  fabInner: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   check: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

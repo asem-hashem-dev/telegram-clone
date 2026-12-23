@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../store/AppContext';
 import { ScreenProps } from '../navigation/types';
@@ -21,7 +21,7 @@ export default function NewChannelScreen({ navigation }: ScreenProps<'NewChannel
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.section }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.section }}>
       <AppBar title="New Channel" onLeft={() => navigation.goBack()} />
       <ScrollView keyboardShouldPersistTaps="handled">
         <View style={[styles.card, { backgroundColor: colors.card }]}>
@@ -55,7 +55,7 @@ export default function NewChannelScreen({ navigation }: ScreenProps<'NewChannel
       >
         <Text style={styles.buttonText}>Create Channel</Text>
       </Pressable>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

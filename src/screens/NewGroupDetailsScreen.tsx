@@ -31,6 +31,8 @@ export default function NewGroupDetailsScreen({ navigation, route }: ScreenProps
           placeholder="Enter group name"
           placeholderTextColor={colors.subtext}
           autoFocus
+          returnKeyType="done"
+          onSubmitEditing={() => name.trim() && create()}
           style={[styles.input, { color: colors.text, borderBottomColor: colors.accent }]}
         />
       </View>

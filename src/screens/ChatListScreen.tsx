@@ -35,7 +35,7 @@ export default function ChatListScreen({ navigation }: ScreenProps<'ChatList'>) 
         right={[{ icon: 'search', onPress: () => navigation.navigate('GlobalSearch') }]}
       />
       <FlatList data={sorted} keyExtractor={(c) => c.id} renderItem={({ item }) => <ChatRow chat={item} onPress={() => open(item)} />} />
-      <Fab icon="pencil" onPress={() => navigation.navigate('NewMessage')} />
+      <Fab icon="add" onPress={() => navigation.navigate('NewMessage')} />
 
       <SideMenu
         visible={menuOpen}

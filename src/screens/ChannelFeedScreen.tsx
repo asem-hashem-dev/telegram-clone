@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../store/AppContext';
 import { ScreenProps } from '../navigation/types';
@@ -31,7 +31,7 @@ export default function ChannelFeedScreen({ navigation, route }: ScreenProps<'Ch
         onTitlePress={openInfo}
         right={[{ icon: 'ellipsis-vertical', onPress: openInfo }]}
       />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <FlatList
           data={posts}
           inverted

@@ -43,7 +43,7 @@ export default function GroupInfoScreen({ navigation, route }: ScreenProps<'Grou
         <ListRow
           icon="images-outline"
           title="Shared Media"
-          value={`${photos} photos`}
+          value={`${photos} ${photos === 1 ? 'photo' : 'photos'}`}
           onPress={() => navigation.navigate('SharedMedia', { chatId: chat.id })}
         />
         <Gap />

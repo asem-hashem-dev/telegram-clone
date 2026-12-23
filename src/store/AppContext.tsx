@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CHATS, CONTACTS, COUNTRIES, Chat, Contact, ME, contactName } from '../data/sampleData';
 import { ACCENTS, Colors, ThemeName, getColors } from '../theme/colors';
 
@@ -6,8 +7,13 @@ import { ACCENTS, Colors, ThemeName, getColors } from '../theme/colors';
 // Every screen reads chats, contacts and settings from here,
 // so the same contact / group / channel is shown on all related screens.
 
+const STORAGE_KEY = 'telechat-state';
+
 type AppState = {
   me: typeof ME;
+  loggedIn: boolean;
+  logIn: () => void;
+  logOut: () => void;
   phone: { countryIndex: number; number: string };
   contacts: Contact[];
   chats: Chat[];
@@ -42,6 +48,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<ThemeName>('light');
   const [accentIndex, setAccentIndex] = useState(0);
   const [textSize, setTextSize] = useState(16);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
+  // load what was saved on the phone last time
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((saved) => {
+        if (!saved) return;
+        const s = JSON.parse(saved);
+        setLoggedIn(!!s.loggedIn);
+        if (s.phone) setPhoneState(s.phone);
+        if (s.chats) setChats(s.chats);
+        if (s.theme) setTheme(s.theme);
+        if (typeof s.accentIndex === 'number') setAccentIndex(s.accentIndex);
+        if (typeof s.textSize === 'number') setTextSize(s.textSize);
+      })
+      .catch(() => {})
+      .finally(() => setLoaded(true));
+  }, []);
+
+  // save again whenever something changes, so closing the app keeps everything
+  useEffect(() => {
+    if (!loaded) return;
+    const data = { loggedIn, phone, chats, theme, accentIndex, textSize };
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch(() => {});
+  }, [loaded, loggedIn, phone, chats, theme, accentIndex, textSize]);
 
   const colors = useMemo(() => getColors(theme, ACCENTS[accentIndex]), [theme, accentIndex]);
 
@@ -52,6 +84,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value: AppState = {
     me: ME,
+    loggedIn,
+    logIn: () => setLoggedIn(true),
+    // log out: forget the login and start again with the sample data
+    logOut: () => {
+      setLoggedIn(false);
+      setPhoneState({ countryIndex: 0, number: '' });
+      setChats(CHATS);
+    },
     phone,
     contacts,
     chats,
@@ -149,6 +189,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setTextSize,
   };
 
+  // wait until the saved data is read, so the right first screen opens
+  if (!loaded) return null;
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 

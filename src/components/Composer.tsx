@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../store/AppContext';
@@ -10,6 +10,18 @@ export default function Composer({ onSend }: { onSend: (text: string) => void })
   const { colors, textSize } = useApp();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  // while the keyboard is open it covers the phone's bottom bar,
+  // so the extra bottom space is not needed
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   function send() {
     const clean = text.trim();
@@ -19,7 +31,7 @@ export default function Composer({ onSend }: { onSend: (text: string) => void })
   }
 
   return (
-    <View style={[styles.bar, { backgroundColor: colors.card, paddingBottom: Math.max(insets.bottom, 6) }]}>
+    <View style={[styles.bar, { backgroundColor: colors.card, paddingBottom: keyboardOpen ? 6 : Math.max(insets.bottom, 6) }]}>
       <Ionicons name="happy-outline" size={26} color={colors.subtext} style={styles.icon} />
       <TextInput
         value={text}

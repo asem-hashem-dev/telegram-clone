@@ -3,6 +3,7 @@ import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { I18nManager } from 'react-native';
 import { AppProvider, useApp } from './src/store/AppContext';
 import { RootStackParamList } from './src/navigation/types';
 
@@ -27,17 +28,21 @@ import NewChannelScreen from './src/screens/NewChannelScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import ChatAppearanceScreen from './src/screens/ChatAppearanceScreen';
 
+// the app is designed left-to-right, so keep it LTR even on phones set to Arabic
+I18nManager.allowRTL(false);
+I18nManager.forceRTL(false);
+
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function Navigator() {
-  const { colors } = useApp();
+  const { colors, loggedIn } = useApp();
   const navTheme = colors.dark ? DarkTheme : DefaultTheme;
 
   return (
     <NavigationContainer theme={{ ...navTheme, colors: { ...navTheme.colors, background: colors.bg } }}>
       <StatusBar style="light" />
       {/* we draw our own top bars, so the default header is hidden */}
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+      <Stack.Navigator initialRouteName={loggedIn ? 'ChatList' : 'Welcome'} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
         <Stack.Screen name="PhoneNumber" component={PhoneNumberScreen} />
         <Stack.Screen name="VerificationCode" component={VerificationCodeScreen} />

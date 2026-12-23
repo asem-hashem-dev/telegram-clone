@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../store/AppContext';
@@ -9,7 +9,7 @@ import { ScreenProps } from '../navigation/types';
 // Screen 3: shows the number from screen 2 and five code boxes.
 // The fixed demo code (12345) opens the chat list.
 export default function VerificationCodeScreen({ navigation }: ScreenProps<'VerificationCode'>) {
-  const { colors, myPhone } = useApp();
+  const { colors, myPhone, logIn } = useApp();
   const insets = useSafeAreaInsets();
   const [code, setCode] = useState('');
   const [error, setError] = useState(false);
@@ -21,7 +21,8 @@ export default function VerificationCodeScreen({ navigation }: ScreenProps<'Veri
     setError(false);
     if (digits.length === 5) {
       if (digits === DEMO_CODE) {
-        // signed in: the chat list becomes the first screen
+        // signed in: remember it and make the chat list the first screen
+        logIn();
         navigation.reset({ index: 0, routes: [{ name: 'ChatList' }] });
       } else {
         setError(true);
@@ -30,7 +31,7 @@ export default function VerificationCodeScreen({ navigation }: ScreenProps<'Veri
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + 10 }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + 10 }]}>
       <Pressable onPress={() => navigation.goBack()} style={styles.back} hitSlop={10}>
         <Ionicons name="arrow-back" size={24} color={colors.text} />
       </Pressable>

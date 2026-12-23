@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { useApp } from '../store/AppContext';
 import { ScreenProps } from '../navigation/types';
 import AppBar from '../components/AppBar';
@@ -26,7 +26,7 @@ export default function PrivateChatScreen({ navigation, route }: ScreenProps<'Pr
         onTitlePress={openProfile}
         right={[{ icon: 'call-outline' }, { icon: 'ellipsis-vertical', onPress: openProfile }]}
       />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <MessageList chat={chat} onOpenImage={(messageId) => navigation.navigate('MediaViewer', { chatId: chat.id, messageId })} />
         <Composer onSend={(text) => sendMessage(chat.id, text)} />
       </KeyboardAvoidingView>

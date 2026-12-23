@@ -1,10 +1,26 @@
 import React, { useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../store/AppContext';
 import { COUNTRIES } from '../data/sampleData';
 import { ScreenProps } from '../navigation/types';
+
+// adds spaces while typing, in the same groups as the country's sample number
+// e.g. Palestine "599 123 456": 599123456 -> "599 123 456"
+function formatNumber(text: string, sample: string) {
+  const groups = sample.split(' ').map((g) => g.length);
+  const max = groups.reduce((a, b) => a + b, 0);
+  const digits = text.replace(/\D/g, '').slice(0, max);
+  const parts: string[] = [];
+  let i = 0;
+  for (const size of groups) {
+    if (i >= digits.length) break;
+    parts.push(digits.slice(i, i + size));
+    i += size;
+  }
+  return parts.join(' ');
+}
 
 // Screen 2: country selector, dialing code, phone number and Continue
 export default function PhoneNumberScreen({ navigation }: ScreenProps<'PhoneNumber'>) {
@@ -23,7 +39,7 @@ export default function PhoneNumberScreen({ navigation }: ScreenProps<'PhoneNumb
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + 10 }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + 10 }]}>
       <Pressable onPress={() => navigation.goBack()} style={styles.back} hitSlop={10}>
         <Ionicons name="arrow-back" size={24} color={colors.text} />
       </Pressable>
@@ -47,7 +63,7 @@ export default function PhoneNumberScreen({ navigation }: ScreenProps<'PhoneNumb
           <View style={[styles.split, { backgroundColor: colors.divider }]} />
           <TextInput
             value={number}
-            onChangeText={setNumber}
+            onChangeText={(t) => setNumber(formatNumber(t, country.sample))}
             placeholder={country.sample}
             placeholderTextColor={colors.subtext}
             keyboardType="phone-pad"
@@ -86,6 +102,7 @@ export default function PhoneNumberScreen({ navigation }: ScreenProps<'PhoneNumb
                 android_ripple={{ color: colors.divider }}
                 onPress={() => {
                   setCountryIndex(index); // the dialing code changes with the country
+                  setNumber(formatNumber(number, item.sample));
                   setPicking(false);
                 }}
               >

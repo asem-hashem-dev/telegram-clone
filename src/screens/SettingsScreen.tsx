@@ -8,7 +8,7 @@ import { ACCENTS } from '../theme/colors';
 
 // Screen 19: my account and the settings sections
 export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) {
-  const { colors, me, myPhone, theme, accentIndex } = useApp();
+  const { colors, me, myPhone, theme, accentIndex, logOut } = useApp();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.section }}>
@@ -40,6 +40,17 @@ export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) 
         <ListRow icon="chatbubble-ellipses-outline" title="Ask a Question" />
         <ListRow icon="help-circle-outline" title="FAQ" />
         <ListRow icon="shield-checkmark-outline" title="Privacy Policy" />
+        <Gap />
+
+        <ListRow
+          icon="log-out-outline"
+          title="Log Out"
+          color="#e53935"
+          onPress={() => {
+            logOut();
+            navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+          }}
+        />
         <Gap height={30} />
       </ScrollView>
     </View>
