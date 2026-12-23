@@ -68,13 +68,11 @@ export default function MessageBubble({ message, outgoing, colors, fontSize, sen
         )}
 
         {body ? (
-          <View style={hasImage ? styles.padded : undefined}>
-            <Text style={{ color: colors.text, fontSize, lineHeight: fontSize * 1.3 }}>
-              {body}
-              {/* empty space so the time does not cover the last word */}
-              <Text style={styles.spacer}>{'\u00A0'.repeat(message.views !== undefined ? 30 : outgoing ? 20 : 13)}</Text>
-            </Text>
-            <View style={[styles.metaCorner, hasImage && { right: 10, bottom: 5 }]}>{renderMeta(metaColor)}</View>
+          // text and time in one row that wraps: a short text keeps the time beside it,
+          // a long text pushes the time to its own line. Works for Arabic and English.
+          <View style={[styles.textRow, hasImage && styles.padded]}>
+            <Text style={{ color: colors.text, fontSize, lineHeight: fontSize * 1.3, flexShrink: 1 }}>{body}</Text>
+            <View style={styles.metaInline}>{renderMeta(metaColor)}</View>
           </View>
         ) : null}
       </View>
@@ -96,10 +94,10 @@ const styles = StyleSheet.create({
   sender: { fontWeight: '600', fontSize: 14, marginBottom: 2 },
   image: { width: '100%', height: 190 },
   padded: { paddingHorizontal: 10, paddingTop: 6, paddingBottom: 6 },
-  spacer: { fontSize: 12 },
+  textRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },
+  metaInline: { marginLeft: 'auto', paddingLeft: 10, marginBottom: 1 }, // always pushed to the right
   meta: { flexDirection: 'row', alignItems: 'center' },
   metaText: { fontSize: 12 },
-  metaCorner: { position: 'absolute', right: 0, bottom: -1 },
   metaOnImage: {
     position: 'absolute',
     right: 6,

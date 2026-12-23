@@ -75,6 +75,16 @@ messages (in Arabic), each with what was changed:
      buttons were hidden behind the keyboard (they now move up, and the keyboard's ✓ key creates
      the group), and "1 photos" became "1 photo".
 
+7. > عملت نيو مسج جديد لبلال … مقلوب الكلام … لما اكتب بالعربي … تاريخ الارسال بيجي (فوق الكلام)
+
+   ("I started a new message to Bilal, the text in the middle is upside down, and when I write in
+   Arabic the send time sits on the words.")
+   → `MessageList.tsx`: an empty chat now shows a plain centered note instead of the inverted list
+     (inside an inverted list the note was flipped twice). `MessageBubble.tsx`: the text and the time
+     are in one wrapping row, so a short message keeps the time beside it and a long one moves the
+     time to its own line. The old trick (blank spaces at the end of the text) failed for Arabic,
+     because an Arabic sentence ends on the left side.
+
 ## Prompt 3 – recorded in the video
 
 <!-- Paste here the exact prompt you type in the video and the exact answer you get. -->

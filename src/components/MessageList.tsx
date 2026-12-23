@@ -27,6 +27,16 @@ export default function MessageList({ chat, onOpenImage }: { chat: Chat; onOpenI
     else items.push({ kind: 'message', id: m.id, index });
   });
 
+  // a new chat with no messages: a plain centered note
+  // (inside the inverted list it would show upside down)
+  if (items.length === 0) {
+    return (
+      <View style={[styles.empty, { backgroundColor: colors.chatBg }]}>
+        <Text style={styles.emptyText}>No messages here yet...</Text>
+      </View>
+    );
+  }
+
   return (
     <FlatList
       style={{ flex: 1, backgroundColor: colors.chatBg }}
@@ -67,11 +77,6 @@ export default function MessageList({ chat, onOpenImage }: { chat: Chat; onOpenI
           </View>
         );
       }}
-      ListEmptyComponent={
-        <View style={[styles.empty, { transform: [{ scaleY: -1 }] }]}>
-          <Text style={styles.emptyText}>No messages here yet...</Text>
-        </View>
-      }
     />
   );
 }
@@ -79,6 +84,6 @@ export default function MessageList({ chat, onOpenImage }: { chat: Chat; onOpenI
 const styles = StyleSheet.create({
   groupRow: { flexDirection: 'row', alignItems: 'flex-end' },
   avatarSlot: { width: 44, alignItems: 'flex-end', marginBottom: 2 },
-  empty: { alignItems: 'center', marginTop: 200 },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyText: { backgroundColor: 'rgba(0,0,0,0.25)', color: '#fff', padding: 12, borderRadius: 14, overflow: 'hidden' },
 });
