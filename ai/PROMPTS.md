@@ -1,86 +1,49 @@
-# AI prompts and outputs
+# AI prompts
 
-The project was built with help from an AI coding assistant (**Claude Code**, desktop app).
-I gave it the assignment page and asked it to build the app; it wrote the code, ran the
-app on an Android emulator, and fixed the problems it found while testing. After that I
-installed the app on my own phone, tried every screen myself, and asked for fixes for the
-problems I found (Prompt 2).
+**Tool:** Claude Code
 
-## Prompt 1 – the main request
+I used Claude Code to build this app from the assignment requirements, and it wrote the code.
+Then I installed the app on my phone, tried it, and asked for changes when something was wrong.
 
-**Tool:** Claude Code (Claude Opus)
+These are some of the prompts I used. I wrote them in Arabic, so here they are translated and shortened.
 
-**Prompt (my real message, in Arabic):**
+## Prompt 1 – message bubble
 
-> فتحتلك صفحة الجامعة والمشروع بدي تعمله
+> When I write a message in Arabic, the send time and the check mark come on top of the text. Fix it.
 
-(English: "I opened the university page with the project for you, I want you to build it.")
-The Moodle page with the 20 required screens was open in the assistant's browser.
+**Output:** in `src/components/MessageBubble.tsx` the text and the time are now in one row (`textRow`):
 
-**Output (summary):**
+```tsx
+<View style={[styles.textRow, hasImage && styles.padded]}>
+  <Text style={{ color: colors.text, fontSize, lineHeight: fontSize * 1.3, flexShrink: 1 }}>{body}</Text>
+  <View style={styles.metaInline}>{renderMeta(metaColor)}</View>
+</View>
+```
 
-- Created the Expo + TypeScript project and the folder structure in `src/`.
-- Wrote fictional sample data (`src/data/sampleData.ts`) and drew the 8 sample pictures in `assets/media/`.
-- Wrote the reusable components, for example `src/components/MessageBubble.tsx`
-  (one bubble used by private chats, groups, channels and the Chat Appearance preview).
-- Wrote the 20 screens and the navigation in `App.tsx`.
-- Tested on the emulator and fixed these bugs:
-  1. The time inside a bubble covered the last word → the invisible spacer before the time was made wider.
-  2. The keyboard left a big empty gap on Android in Expo Go → `KeyboardAvoidingView` used `padding` on iOS only
-     (changed again in Prompt 2 for the installed app).
-  3. Type errors in the text-size slider → it now uses `locationX` from the touch event instead of measuring the view.
+**Result:** a short message has the time beside it, and a long message has the time under it.
+The first version of this fix pushed some group messages to the right, so it was changed again.
 
-## Prompt 2 – fixes after testing on my phone
+## Prompt 2 – phone number
 
-**Tool:** Claude Code (Claude Opus)
+> When I type the phone number, all the digits are stuck together. Put a space after the first 3 digits, and so on.
 
-I installed the app on my phone (USB, release build) and used it. These are my real
-messages (in Arabic), each with what was changed:
+**Output:** the function `formatNumber()` in `PhoneNumberScreen.tsx`. Example: `599 123 456`.
 
-1. > قاعد في أول صفحة … بروح يمين شمال … بتحركش النقطة وتضلها ثابتة
+## Prompt 3 – keyboard
 
-   ("On the first page, when I swipe left and right the dot doesn't move.")
-   → The welcome screen became a horizontal `FlatList` with 6 intro pages; the blue dot follows the page.
-     Also, my phone is set to Arabic, which turned the whole layout right-to-left, so the app now
-     forces left-to-right (`I18nManager.forceRTL(false)` in `App.tsx`).
+> When I type a message I can't see what I am writing, I have to hide the keyboard first. The message box should be above it.
 
-2. > الرقم لما أجي أكتبه … بيكونوا كلهم ملزقين في بعض
+**Output:** `KeyboardAvoidingView` in the chat screens now uses `padding` on Android too.
 
-   ("When I type the phone number all the digits are stuck together.")
-   → `formatNumber()` in `PhoneNumberScreen.tsx` adds spaces while typing, in the same groups as the
-     country's sample number (Palestine: `599 123 456`).
+## Prompt 4 – staying logged in
 
-3. > لما انا افتح التطبيق وارجع … بيرجع بيطلع من الحساب كله
+> When I close the app and open it again, it logs me out. Is that normal?
 
-   ("When I close the app and open it again it logs me out.")
-   → `AppContext.tsx` now saves the login, chats and settings with AsyncStorage and reads them when the
-     app starts; the first screen is the chat list if I am logged in. Added **Log Out** in Settings.
+**Output:** `AppContext.tsx` saves the login, chats and settings on the phone with AsyncStorage.
+A **Log Out** button was added in Settings.
 
-4. > لما تيجي تكتب الكلام اللي باجي اكتبه مبينش، لازم ارجع انزل الكيبورد
+## Prompt 5 – new chat button
 
-   ("When I type a message I can't see it, I have to close the keyboard.")
-   → `KeyboardAvoidingView` uses `padding` on Android too (the installed app draws behind the system
-     bars), and `Composer.tsx` removes the extra bottom space while the keyboard is open.
+> The create button is not clear. Put a plus sign on it, or something like that.
 
-5. > هذا الزر تبع الانشاء … مش ظاهر انه هذا، حط هيك علامه زائد
-
-   ("The create button isn't clear, put a plus sign.")
-   → The compose button uses a **+** icon.
-
-6. > جرب كل الصفحات وشوف كيف بعينك
-
-   ("Try all the pages and look at them yourself.")
-   → Every screen was opened on the phone and checked with screenshots. Problems found and fixed:
-     the round button lost its color on Android (the color moved to an outer view), the create
-     buttons were hidden behind the keyboard (they now move up, and the keyboard's ✓ key creates
-     the group), and "1 photos" became "1 photo".
-
-7. > عملت نيو مسج جديد لبلال … مقلوب الكلام … لما اكتب بالعربي … تاريخ الارسال بيجي (فوق الكلام)
-
-   ("I started a new message to Bilal, the text in the middle is upside down, and when I write in
-   Arabic the send time sits on the words.")
-   → `MessageList.tsx`: an empty chat now shows a plain centered note instead of the inverted list
-     (inside an inverted list the note was flipped twice). `MessageBubble.tsx`: the text and the time
-     are in one wrapping row, so a short message keeps the time beside it and a long one moves the
-     time to its own line. The old trick (blank spaces at the end of the text) failed for Arabic,
-     because an Arabic sentence ends on the left side.
+**Output:** the button in the chat list now has a **+** icon.
