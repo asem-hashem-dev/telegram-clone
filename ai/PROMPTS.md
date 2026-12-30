@@ -84,25 +84,3 @@ messages (in Arabic), each with what was changed:
      are in one wrapping row, so a short message keeps the time beside it and a long one moves the
      time to its own line. The old trick (blank spaces at the end of the text) failed for Arabic,
      because an Arabic sentence ends on the left side.
-
-## Prompt 3 – recorded in the video
-
-<!-- Paste here the exact prompt you type in the video and the exact answer you get. -->
-
-**Tool:** _(write the tool you used)_
-
-**Prompt:**
-
-```
-(paste your prompt here)
-```
-
-**Output:**
-
-```
-(paste the AI answer here)
-```
-
-**What I changed / used from the answer:**
-
-- _(write what you kept and what you changed)_
